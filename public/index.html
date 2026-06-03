@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram Clone Auth</title>
+    <style>
+        /* Base page styling */
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #fafafa;
+            display: flex; 
+            flex-direction: column;
+            align-items: center; 
+            justify-content: center; 
+            height: 100vh; 
+            margin: 0; 
+        }
+
+        /* Container for the two boxes */
+        .container {
+            width: 100%;
+            max-width: 350px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Styling for the white boxes */
+        .box {
+            background-color: #ffffff;
+            border: 1px solid #dbdbdb;
+            border-radius: 1px;
+            padding: 10px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Image logo container styling */
+        .logo-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 22px auto 12px;
+            gap: 12px; /* Space between the icon and the text */
+        }
+
+        /* Image size placeholders - adjust these heights once you add your images */
+        .logo-icon {
+            height: 65px; 
+            width: auto;
+        }
+        
+        .logo-text {
+            height: 35px;
+            width: auto;
+        }
+
+        /* Form layout */
+        form {
+            display: flex;
+            flex-direction: column;
+            width: 268px;
+            margin-top: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* Input fields */
+        input {
+            background-color: #fafafa;
+            border: 1px solid #dbdbdb;
+            border-radius: 3px;
+            padding: 9px 0 7px 8px;
+            font-size: 12px;
+            margin-bottom: 6px;
+            outline: none;
+            color: #262626;
+        }
+        input:focus {
+            border-color: #a8a8a8;
+        }
+
+        /* The blue submit button */
+        button {
+            background-color: #0095f6;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            color: #ffffff;
+            font-weight: 600;
+            padding: 5px 9px;
+            font-size: 14px;
+            margin-top: 8px;
+            cursor: pointer;
+            height: 30px;
+        }
+
+        /* Bottom box text */
+        .toggle-text {
+            font-size: 14px;
+            margin: 15px;
+            color: #262626;
+        }
+        .toggle-link {
+            color: #0095f6;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Top Box: Login/Signup Form -->
+    <div class="box">
+        
+        <!-- NEW IMAGE LOGOS -->
+        <div class="logo-container">
+            <img src="Instagram-Logo.jpg" alt="Instagram Icon" class="logo-icon">
+            <img src="737566.png" alt="Instagram Text" class="logo-text">
+        </div>
+
+        <form id="authForm">
+            <input type="text" id="username" placeholder="Phone number, username, or email" required>
+            <input type="password" id="password" placeholder="Password" required>
+            <button type="submit" id="submitBtn">Log In</button>
+        </form>
+    </div>
+
+    <!-- Bottom Box: Toggle State -->
+    <div class="box">
+        <div class="toggle-text" id="toggleText">
+            Don't have an account? <span class="toggle-link" id="toggleAuth">Sign up</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    let isLoginMode = true;
+    const form = document.getElementById('authForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const toggleAuth = document.getElementById('toggleAuth');
+    const toggleText = document.getElementById('toggleText');
+
+    toggleAuth.addEventListener('click', () => {
+        isLoginMode = !isLoginMode;
+        submitBtn.innerText = isLoginMode ? "Log In" : "Sign Up";
+        
+        if (isLoginMode) {
+            toggleText.innerHTML = `Don't have an account? <span class="toggle-link" id="toggleAuth">Sign up</span>`;
+        } else {
+            toggleText.innerHTML = `Have an account? <span class="toggle-link" id="toggleAuth">Log in</span>`;
+        }
+        
+        document.getElementById('toggleAuth').addEventListener('click', arguments.callee);
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        
+        const endpoint = isLoginMode ? '/api/login' : '/api/register';
+        
+        try {
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            
+            const data = await response.json();
+            alert(data.message);
+        } catch (error) {
+            console.error("Error communicating with server:", error);
+            alert("Failed to connect to the server. Is it running?");
+        }
+    });
+</script>
+</body>
+</html>
